@@ -23,13 +23,9 @@ MENU = [
         ("purposes", "Контейнеры по назначению"), ("price", "Прайс-лист"), ("views", "Просмотр контейнеров")]),
     ("price", "Цены", []),
     ("services", "Услуги", [
-        ("services/delivery", "Доставка контейнеров"), ("services/installation", "Установка контейнеров"),
-        ("services/rent", "Аренда контейнеров"), ("services/transportation", "Перевозки контейнеров"),
-        ("services/unloading", "Разгрузка контейнеров"), ("services/repair", "Ремонт контейнеров"),
-        ("services/storage", "Хранение контейнеров"), ("services/painting", "Покраска контейнеров"),
-        ("services/online-view", "Онлайн-просмотр контейнеров"), ("services/insulation", "Утепление контейнеров"),
-        ("services/construction", "Строительство из контейнеров"), ("services/repacking", "Перетарка контейнеров"),
-        ("services/buyout", "Выкуп контейнеров"), ("services/conversion", "Переоборудование контейнеров")]),
+        ("services/delivery", "Доставка контейнеров"), ("services/rent", "Аренда контейнеров"),
+        ("services/transportation", "Перевозки контейнеров"), ("services/repair", "Ремонт контейнеров"),
+        ("services/storage", "Хранение контейнеров")]),
     ("info", "Информация", [
         ("info", "Информация"), ("info/payment", "Оплата"), ("info/regions", "Регионы поставок"),
         ("articles", "Статьи"), ("info/dictionary", "Словарь терминов"),
