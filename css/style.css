@@ -348,3 +348,19 @@ p { margin: 0 0 1em; }
   .size-tab { flex: 1; min-width: 0; padding: 12px 14px; }
   .price-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- Витрина: контейнеры в наличии ---------- */
+.stock { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.stock-card { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.stock-card__img { aspect-ratio: 4/3; background: var(--bg-soft); }
+.stock-card__img img { width: 100%; height: 100%; object-fit: cover; }
+.stock-card__nophoto { height: 100%; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
+.stock-card__body { padding: 20px 22px 22px; display: flex; flex-direction: column; flex: 1; }
+.stock-card__body h3 { font-size: 20px; color: var(--brand); margin: 4px 0 8px; }
+.stock-card__body p { font-size: 14px; color: var(--muted); flex: 1; }
+.stock-card__foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: auto; padding-top: 12px; }
+.stock-card__foot b { font-family: var(--font-head); font-size: 20px; font-weight: 800; color: var(--brand); }
+.stock-empty { text-align: center; }
+.stock-empty .btn { margin-top: 8px; }
+@media (max-width: 1100px) { .stock { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .stock { grid-template-columns: 1fr; } }

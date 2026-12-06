@@ -144,7 +144,7 @@ def price(prefix, site):
         <h3>{name}</h3>
         <p class="price-card__dims">{f(L)} × {f(W)} × {f(H)} м · {vol} м³ · {load} т</p>
         <dl class="cont__specs price-card__list">{rows}</dl>
-        <a class="btn btn--accent" href="tel:{site.PHONE_TEL}">Узнать цену</a>
+        <a class="btn btn--accent" href="{site.href(prefix, STOCK_SLUG[sub])}">Перейти в каталог</a>
       </div>
     </div>""")
         panels.append(f'<div class="size-panel" role="tabpanel" data-size="{key}"{"" if on else " hidden"}>'
@@ -154,6 +154,56 @@ def price(prefix, site):
   <div class="size-tabs" role="tablist">{"".join(tabs)}</div>
   {"".join(panels)}
   <p class="note">Доставка рассчитывается отдельно и зависит от расстояния — см. <a href="{site.href(prefix, 'info/regions')}">регионы поставок</a>.</p>""") + _section(site.CTA_HTML, soft=True)
+
+
+# ---------- Каталог в наличии: отдельная страница на каждый тип ----------
+# Подпись контейнера (из build.CONTAINERS) -> адрес страницы
+STOCK_SLUG = {
+    "Стандарт · 20′ DC": "catalog/20-dc",
+    "Стандарт · 40′ DC": "catalog/40-dc",
+    "Повышенный · 40′ HC": "catalog/40-hc",
+}
+
+# Контейнеры в наличии. Чтобы добавить — допишите словарь в нужный список, затем python3 build.py
+# Фото кладите в img/stock/ (например img/stock/20-dc-001.jpg). Цена числом или None («по запросу»).
+# Пример:
+#   {"title": "20′ DC, 2018 г.", "condition": "Б/у, CW", "price": 185000,
+#    "photo": "img/stock/20-dc-001.jpg", "note": "Без вмятин, двери открываются легко"},
+STOCK = {
+    "catalog/20-dc": [],
+    "catalog/40-dc": [],
+    "catalog/40-hc": [],
+}
+
+
+def stock(slug):
+    def render(prefix, site):
+        items = STOCK.get(slug, [])
+        if items:
+            cards = []
+            for it in items:
+                img = (f'<img src="{prefix}{it["photo"]}" alt="{it["title"]}" loading="lazy">'
+                       if it.get("photo") else '<div class="stock-card__nophoto">Фото скоро</div>')
+                note = f'<p>{it["note"]}</p>' if it.get("note") else ""
+                cards.append(f"""<div class="stock-card">
+      <div class="stock-card__img">{img}</div>
+      <div class="stock-card__body">
+        <span class="cont__sub">{it.get("condition", "")}</span>
+        <h3>{it["title"]}</h3>{note}
+        <div class="stock-card__foot"><b>{_price(it.get("price"))}</b>
+          <a class="btn btn--accent btn--sm" href="tel:{site.PHONE_TEL}">Позвонить</a></div>
+      </div>
+    </div>""")
+            body = f'<div class="stock">{"".join(cards)}</div>'
+        else:
+            body = f"""<div class="stub__box stock-empty">
+    <h2>Скоро здесь появятся контейнеры в наличии</h2>
+    <p>Пока список наполняется — позвоните, расскажем, что есть на площадке сейчас.</p>
+    <a class="btn btn--accent" href="tel:{site.PHONE_TEL}">{site.PHONE}</a>
+  </div>"""
+        back = f'<p class="note"><a href="{site.href(prefix, "price")}#{slug.split("/")[1][:2]}">← Вернуться к выбору размера</a></p>'
+        return _section(body + back)
+    return render
 
 
 def tiles(slug):
@@ -174,6 +224,7 @@ PAGES = {
     "info/dictionary": dictionary,
     "catalog": catalog,
     "price": price,
+    **{sl: stock(sl) for sl in STOCK},
     "services": tiles("services"),
     "info": tiles("info"),
 }
