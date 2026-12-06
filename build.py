@@ -196,17 +196,29 @@ CONTAINERS = [
 _SVG_N = [0]
 
 
-def container_svg(L, W, H):
+def container_svg(L, W, H, prefix=""):
     """Контейнер в проекции с размерными линиями. Масштаб общий, чтобы размеры сравнивались честно."""
     _SVG_N[0] += 1
     uid = f"c{_SVG_N[0]}"          # уникальные id градиентов: на странице несколько схем, часть в скрытых вкладках
     s = 22.0
+    VW, VH = 430, 250
     uL = (math.cos(math.radians(16)) * s, math.sin(math.radians(16)) * s)
     uW = (-math.cos(math.radians(42)) * s * .8, math.sin(math.radians(42)) * s * .8)
-    ox, oy = 118, 30 + (2.9 - H) * s
+
+    def P0(l, w, h):
+        return (l * uL[0] + w * uW[0], l * uL[1] + w * uW[1] - h * s)
+
+    # центрируем рисунок вместе с размерными подписями: слева подпись высоты, справа ширина, снизу длина
+    corners = [P0(l, w, h) for l in (0, L) for w in (0, W) for h in (0, H)]
+    x0 = min(x for x, _ in corners) - 52
+    x1 = max(x for x, _ in corners) + 30
+    y0 = min(y for _, y in corners) - 6
+    y1 = max(y for _, y in corners) + 30
+    ox, oy = (VW - (x1 - x0)) / 2 - x0, (VH - (y1 - y0)) / 2 - y0
 
     def P(l, w, h):
-        return (ox + l * uL[0] + w * uW[0], oy + l * uL[1] + w * uW[1] - h * s + 2.9 * s)
+        x, y = P0(l, w, h)
+        return (ox + x, oy + y)
 
     def pts(ps):
         return " ".join(f"{x:.1f},{y:.1f}" for x, y in ps)
@@ -246,6 +258,14 @@ def container_svg(L, W, H):
         if k % 2:
             out.append(side(L * k / n, L * (k + 1) / n, rail, H - rail * .8, cls="c-cor"))
     out.append(side(0, L, 0, H, fill=f"url(#{uid}g)"))          # объём: светлее сверху, темнее снизу
+    # табличка с логотипом на боку (в плоскости стенки)
+    lw = min(2.3, L * .38)
+    lh = lw * 470 / 1010
+    pw, ph = lw + .3, lh + .2
+    ex, ey = P((L - pw) / 2, W, (H + ph) / 2)
+    m = f"matrix({uL[0]:.3f} {uL[1]:.3f} 0 {s:.3f} {ex:.1f} {ey:.1f})"
+    out.append(f'<g transform="{m}"><rect class="c-plate" width="{pw:.2f}" height="{ph:.2f}" rx=".1" vector-effect="non-scaling-stroke"/>'
+               f'<image href="{prefix}img/logo.png" x=".15" y=".1" width="{lw:.2f}" height="{lh:.2f}" preserveAspectRatio="xMidYMid meet"/></g>')
     # рама: нижняя и верхняя балки, угловые стойки
     out.append(side(0, L, 0, rail, cls="c-frame"))
     out.append(side(0, L, H - rail * .8, H, cls="c-frame c-frame--top"))
@@ -306,7 +326,7 @@ def containers_html(prefix=""):
     for name, sub, L, W, H, vol, load in CONTAINERS:
         f = lambda v: f"{v:.2f}".replace(".", ",")
         cards.append(f"""    <a class="cont" href="{href(prefix, 'catalog')}">
-      <div class="cont__img">{container_svg(L, W, H)}</div>
+      <div class="cont__img">{container_svg(L, W, H, prefix)}</div>
       <div class="cont__body">
         <span class="cont__sub">{sub}</span>
         <h3>{name}</h3>

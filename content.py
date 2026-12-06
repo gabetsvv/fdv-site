@@ -144,7 +144,7 @@ def price(prefix, site):
                 continue
             rows = "".join(f'<div><dt>{t}</dt><dd>{_price(PRICES.get(c["slug"], {}).get(k))}</dd></div>' for k, t in CONDITIONS)
             cards.append(f"""<div class="cont price-card">
-      <div class="cont__img">{site.container_svg(*c["svg"])}</div>
+      <div class="cont__img">{site.container_svg(*c["svg"], prefix)}</div>
       <div class="cont__body">
         <span class="cont__sub">{c["sub"]}</span>
         <h3>{c["name"]}</h3>
