@@ -383,7 +383,6 @@ p { margin: 0 0 1em; }
 .pay__list li { position: relative; padding-left: 28px; }
 .pay__list li::before { content: ""; position: absolute; left: 0; top: .45em; width: 16px; height: 10px; border-left: 3px solid var(--accent); border-bottom: 3px solid var(--accent); transform: rotate(-45deg); }
 .pay__card--dark .pay__list li::before { border-color: var(--sky); }
-.section--soft .steps { margin-top: 28px; }
 @media (max-width: 760px) { .pay { grid-template-columns: 1fr; } .pay__card { padding: 24px; } }
 .pay__card { display: flex; flex-direction: column; }
 .pay__ways { display: grid; gap: 12px; margin-top: 18px; }
