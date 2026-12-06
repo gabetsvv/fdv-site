@@ -318,8 +318,8 @@ def main():
             parent = None if is_top else (slug, title)
             write(s, page(prefix, slug, t, stub(prefix, t, parent, subs if is_top else [], s)))
     # Страницы-витрины по типам контейнеров (не в меню, открываются из прайса)
-    for name, sub, *_ in CONTAINERS:
-        s = content.STOCK_SLUG[sub]
+    for c in content.PRICE_CARDS:
+        s, name = c["slug"], c["name"]
         prefix = "../" * (s.count("/") + 1)
         write(s, page(prefix, "catalog", f"{name} — в наличии", stub(prefix, f"{name} — в наличии", ("price", "Прайс-лист"), [], s)))
         done.add(s)

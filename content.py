@@ -111,12 +111,19 @@ def catalog(prefix, site):
   </div>""") + _section(site.CTA_HTML, soft=True)
 
 
-# Цены, ₽. None — «по запросу». Ключ — подпись контейнера из build.CONTAINERS.
+# Карточки прайса: вкладка, название, подпись, схема (длина, ширина, высота м), характеристики, страница каталога
+PRICE_CARDS = [
+    {"tab": "20", "name": "20 футов", "sub": "Стандарт · 20′ DC", "svg": (6.06, 2.44, 2.59),
+     "specs": "6,06 × 2,44 × 2,59 м · 33,2 м³ · до 28 т", "slug": "catalog/20-dc"},
+    {"tab": "40", "name": "40 футов", "sub": "Стандарт и High Cube · 40′ DC / HC", "svg": (12.19, 2.44, 2.90),
+     "specs": "12,19 × 2,44 м · высота 2,59 (DC) или 2,90 м (HC) · 67,7–76,4 м³ · до 26,5 т", "slug": "catalog/40"},
+]
+
+# Цены, ₽. None — «по запросу». Ключ — slug карточки.
 CONDITIONS = [("new", "Новый (One Way)"), ("cw", "Б/у, CW — для перевозок"), ("wwt", "Б/у, WWT — для хранения")]
 PRICES = {
-    "Стандарт · 20′ DC":   {"new": None, "cw": None, "wwt": None},
-    "Стандарт · 40′ DC":   {"new": None, "cw": None, "wwt": None},
-    "Повышенный · 40′ HC": {"new": None, "cw": None, "wwt": None},
+    "catalog/20-dc": {"new": None, "cw": None, "wwt": None},
+    "catalog/40":    {"new": None, "cw": None, "wwt": None},
 }
 
 
@@ -132,19 +139,18 @@ def price(prefix, site):
         tabs.append(f'<button class="size-tab{" is-active" if on else ""}" type="button" role="tab" '
                     f'aria-selected="{str(on).lower()}" data-size="{key}"><b>{label}</b><span>длина {length}</span></button>')
         cards = []
-        for name, sub, L, W, H, vol, load in site.CONTAINERS:
-            if not name.startswith(key):
+        for c in PRICE_CARDS:
+            if c["tab"] != key:
                 continue
-            f = lambda v: f"{v:.2f}".replace(".", ",")
-            rows = "".join(f'<div><dt>{t}</dt><dd>{_price(PRICES.get(sub, {}).get(c))}</dd></div>' for c, t in CONDITIONS)
+            rows = "".join(f'<div><dt>{t}</dt><dd>{_price(PRICES.get(c["slug"], {}).get(k))}</dd></div>' for k, t in CONDITIONS)
             cards.append(f"""<div class="cont price-card">
-      <div class="cont__img">{site.container_svg(L, W, H)}</div>
+      <div class="cont__img">{site.container_svg(*c["svg"])}</div>
       <div class="cont__body">
-        <span class="cont__sub">{sub}</span>
-        <h3>{name}</h3>
-        <p class="price-card__dims">{f(L)} × {f(W)} × {f(H)} м · {vol} м³ · {load} т</p>
+        <span class="cont__sub">{c["sub"]}</span>
+        <h3>{c["name"]}</h3>
+        <p class="price-card__dims">{c["specs"]}</p>
         <dl class="cont__specs price-card__list">{rows}</dl>
-        <a class="btn btn--accent" href="{site.href(prefix, STOCK_SLUG[sub])}">Перейти в каталог</a>
+        <a class="btn btn--accent" href="{site.href(prefix, c["slug"])}">Перейти в каталог</a>
       </div>
     </div>""")
         panels.append(f'<div class="size-panel" role="tabpanel" data-size="{key}"{"" if on else " hidden"}>'
@@ -156,23 +162,15 @@ def price(prefix, site):
   <p class="note">Доставка рассчитывается отдельно и зависит от расстояния — см. <a href="{site.href(prefix, 'info/regions')}">регионы поставок</a>.</p>""") + _section(site.CTA_HTML, soft=True)
 
 
-# ---------- Каталог в наличии: отдельная страница на каждый тип ----------
-# Подпись контейнера (из build.CONTAINERS) -> адрес страницы
-STOCK_SLUG = {
-    "Стандарт · 20′ DC": "catalog/20-dc",
-    "Стандарт · 40′ DC": "catalog/40-dc",
-    "Повышенный · 40′ HC": "catalog/40-hc",
-}
-
+# ---------- Каталог в наличии: отдельная страница на каждую карточку прайса ----------
 # Контейнеры в наличии. Чтобы добавить — допишите словарь в нужный список, затем python3 build.py
 # Фото кладите в img/stock/ (например img/stock/20-dc-001.jpg). Цена числом или None («по запросу»).
-# Пример:
-#   {"title": "20′ DC, 2018 г.", "condition": "Б/у, CW", "price": 185000,
-#    "photo": "img/stock/20-dc-001.jpg", "note": "Без вмятин, двери открываются легко"},
+# В 40 футов указывайте в названии, стандарт это или High Cube. Пример:
+#   {"title": "40′ HC, 2018 г.", "condition": "Б/у, CW", "price": 285000,
+#    "photo": "img/stock/40-001.jpg", "note": "Без вмятин, двери открываются легко"},
 STOCK = {
     "catalog/20-dc": [],
-    "catalog/40-dc": [],
-    "catalog/40-hc": [],
+    "catalog/40": [],
 }
 
 
