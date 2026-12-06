@@ -193,8 +193,13 @@ CONTAINERS = [
 ]
 
 
+_SVG_N = [0]
+
+
 def container_svg(L, W, H):
     """Контейнер в проекции с размерными линиями. Масштаб общий, чтобы размеры сравнивались честно."""
+    _SVG_N[0] += 1
+    uid = f"c{_SVG_N[0]}"          # уникальные id градиентов: на странице несколько схем, часть в скрытых вкладках
     s = 22.0
     uL = (math.cos(math.radians(16)) * s, math.sin(math.radians(16)) * s)
     uW = (-math.cos(math.radians(42)) * s * .8, math.sin(math.radians(42)) * s * .8)
@@ -203,30 +208,76 @@ def container_svg(L, W, H):
     def P(l, w, h):
         return (ox + l * uL[0] + w * uW[0], oy + l * uL[1] + w * uW[1] - h * s + 2.9 * s)
 
-    def poly(pts, cls):
-        return f'<polygon class="{cls}" points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in pts) + '"/>'
+    def pts(ps):
+        return " ".join(f"{x:.1f},{y:.1f}" for x, y in ps)
+
+    def poly(ps, cls="", fill=None):
+        f = f' fill="{fill}"' if fill else ""
+        c = f' class="{cls}"' if cls else ""
+        return f'<polygon{c}{f} points="{pts(ps)}"/>'
+
+    def side(l1, l2, h1, h2, **k):      # прямоугольник на длинной стороне (w = W)
+        return poly([P(l1, W, h1), P(l2, W, h1), P(l2, W, h2), P(l1, W, h2)], **k)
+
+    def end(w1, w2, h1, h2, **k):       # прямоугольник на торце с дверями (l = L)
+        return poly([P(L, w1, h1), P(L, w2, h1), P(L, w2, h2), P(L, w1, h2)], **k)
+
+    def line(p1, p2, cls):
+        return f'<line class="{cls}" x1="{p1[0]:.1f}" y1="{p1[1]:.1f}" x2="{p2[0]:.1f}" y2="{p2[1]:.1f}"/>'
 
     def fmt(v):
         return f"{v:.2f}".replace(".", ",")
 
+    rail, post = .16, .14
     out = []
-    # грани: верх, длинная сторона (w=W), торец с дверями (l=L)
+    # тень на земле
+    out.append(poly([P(-.1, W + .9, 0), P(L + .5, W + .9, 0), P(L + .9, -.1, 0), P(L, -.3, 0), P(-.3, W, 0)],
+                    fill="rgba(15,46,92,.28)").replace("<polygon", f'<polygon filter="url(#{uid}b)"'))
+    # крыша: светлая, с поперечной гофрой
     out.append(poly([P(0, 0, H), P(L, 0, H), P(L, W, H), P(0, W, H)], "c-top"))
-    out.append(poly([P(0, W, 0), P(L, W, 0), P(L, W, H), P(0, W, H)], "c-side"))
-    out.append(poly([P(L, 0, 0), P(L, W, 0), P(L, W, H), P(L, 0, H)], "c-end"))
-    # гофра на длинной стороне
-    n = int(L / .3)
+    n = int(L / .6)
     for k in range(1, n):
         l = L * k / n
-        a, c = P(l, W, .08), P(l, W, H - .08)
-        out.append(f'<line class="c-rib" x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{c[0]:.1f}" y2="{c[1]:.1f}"/>')
-    # двери: створки и запорные штанги
-    for w in (W / 2,):
-        a, c = P(L, w, 0), P(L, w, H)
-        out.append(f'<line class="c-door" x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{c[0]:.1f}" y2="{c[1]:.1f}"/>')
-    for w in (W * .18, W * .38, W * .62, W * .82):
-        a, c = P(L, w, .15), P(L, w, H - .15)
-        out.append(f'<line class="c-bar" x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{c[0]:.1f}" y2="{c[1]:.1f}"/>')
+        out.append(line(P(l, 0, H), P(l, W, H), "c-roof"))
+    # длинная сторона: основа + гофра полосами
+    out.append(side(0, L, 0, H, cls="c-side"))
+    n = int(L / .28)
+    for k in range(n):
+        if k % 2:
+            out.append(side(L * k / n, L * (k + 1) / n, rail, H - rail * .8, cls="c-cor"))
+    out.append(side(0, L, 0, H, fill=f"url(#{uid}g)"))          # объём: светлее сверху, темнее снизу
+    # рама: нижняя и верхняя балки, угловые стойки
+    out.append(side(0, L, 0, rail, cls="c-frame"))
+    out.append(side(0, L, H - rail * .8, H, cls="c-frame c-frame--top"))
+    out.append(side(0, post, 0, H, cls="c-frame"))
+    out.append(side(L - post, L, 0, H, cls="c-frame"))
+    # торец с дверями
+    out.append(end(0, W, 0, H, cls="c-end"))
+    out.append(end(0, W, 0, H, fill=f"url(#{uid}e)"))
+    out.append(end(0, post, 0, H, cls="c-frame"))
+    out.append(end(W - post, W, 0, H, cls="c-frame"))
+    out.append(end(0, W, 0, rail * 1.4, cls="c-frame"))
+    out.append(end(0, W, H - rail * 1.6, H, cls="c-frame"))
+    out.append(line(P(L, W / 2, rail * 1.4), P(L, W / 2, H - rail * 1.6), "c-door"))
+    for w in (W * .2, W * .38, W * .62, W * .8):                 # запорные штанги с кулачками и ручками
+        out.append(line(P(L, w, rail * 1.4), P(L, w, H - rail * 1.6), "c-bar"))
+        for h in (rail * 1.4, H - rail * 1.6 - .1):
+            out.append(end(w - .05, w + .05, h, h + .1, cls="c-keeper"))
+        out.append(line(P(L, w, H * .42), P(L, w + (.13 if w < W / 2 else -.13), H * .42), "c-handle"))
+    for w in (post, W - post):                                    # петли
+        for h in (.45, H * .38, H * .62, H - .45):
+            out.append(end(w - .02, w + .07 if w < W / 2 else w + .02, h, h + .12, cls="c-keeper"))
+    # угловые фитинги
+    cs = .2
+    for l1 in (0, L - cs):
+        for h1 in (0, H - cs):
+            out.append(side(l1, l1 + cs, h1, h1 + cs, cls="c-cast"))
+    for w1 in (0, W - cs):
+        for h1 in (0, H - cs):
+            out.append(end(w1, w1 + cs, h1, h1 + cs, cls="c-cast"))
+    # контур
+    out.append(poly([P(0, 0, H), P(L, 0, H), P(L, 0, 0), P(L, W, 0), P(0, W, 0), P(0, W, H)], "c-edge"))
+    out.append(line(P(L, W, 0), P(L, W, H), "c-edge"))
 
     def dim(p1, p2, off, label, anchor="middle"):
         (x1, y1), (x2, y2) = p1, p2
@@ -235,15 +286,18 @@ def container_svg(L, W, H):
         ang = math.degrees(math.atan2(y2 - y1, x2 - x1))
         if ang > 90 or ang < -90:
             ang += 180
-        return (f'<line class="c-dim" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" marker-start="url(#ar)" marker-end="url(#ar)"/>'
+        return (f'<line class="c-dim" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" marker-start="url(#{uid}a)" marker-end="url(#{uid}a)"/>'
                 f'<text class="c-lbl" x="{mx:.1f}" y="{my:.1f}" text-anchor="{anchor}" transform="rotate({ang:.1f} {mx:.1f} {my:.1f}) translate(0 {14 if off[1] > 0 else -6})">{label}</text>')
 
-    out.append(dim(P(0, W, 0), P(L, W, 0), (0, 12), f"{fmt(L)} м"))
-    out.append(dim(P(L, W, 0), P(L, 0, 0), (9, 8), f"{fmt(W)} м"))
+    out.append(dim(P(0, W, 0), P(L, W, 0), (0, 14), f"{fmt(L)} м"))
+    out.append(dim(P(L, W, 0), P(L, 0, 0), (11, 9), f"{fmt(W)} м"))
     a, c = P(0, W, 0), P(0, W, H)
-    out.append(f'<line class="c-dim" x1="{a[0]-12:.1f}" y1="{a[1]:.1f}" x2="{c[0]-12:.1f}" y2="{c[1]:.1f}" marker-start="url(#ar)" marker-end="url(#ar)"/>'
+    out.append(f'<line class="c-dim" x1="{a[0]-12:.1f}" y1="{a[1]:.1f}" x2="{c[0]-12:.1f}" y2="{c[1]:.1f}" marker-start="url(#{uid}a)" marker-end="url(#{uid}a)"/>'
                f'<text class="c-lbl" x="{a[0]-18:.1f}" y="{(a[1]+c[1])/2+4:.1f}" text-anchor="end">{fmt(H)} м</text>')
-    defs = '<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="c-arrow"/></marker></defs>'
+    defs = (f'<defs><marker id="{uid}a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="c-arrow"/></marker>'
+            f'<linearGradient id="{uid}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>'
+            f'<linearGradient id="{uid}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>'
+            f'<filter id="{uid}b" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs>')
     return f'<svg class="cont__svg" viewBox="0 0 430 250" role="img" aria-label="Габариты {fmt(L)} × {fmt(W)} × {fmt(H)} м">{defs}{"".join(out)}</svg>'
 
 
