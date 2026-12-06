@@ -111,6 +111,51 @@ def catalog(prefix, site):
   </div>""") + _section(site.CTA_HTML, soft=True)
 
 
+# Цены, ₽. None — «по запросу». Ключ — подпись контейнера из build.CONTAINERS.
+CONDITIONS = [("new", "Новый (One Way)"), ("cw", "Б/у, CW — для перевозок"), ("wwt", "Б/у, WWT — для хранения")]
+PRICES = {
+    "Стандарт · 20′ DC":   {"new": None, "cw": None, "wwt": None},
+    "Стандарт · 40′ DC":   {"new": None, "cw": None, "wwt": None},
+    "Повышенный · 40′ HC": {"new": None, "cw": None, "wwt": None},
+}
+
+
+def _price(v):
+    return f"{v:,}".replace(",", " ") + " ₽" if v else "по запросу"
+
+
+def price(prefix, site):
+    groups = [("20", "20 футов", "6 м"), ("40", "40 футов", "12 м")]
+    tabs, panels = [], []
+    for i, (key, label, length) in enumerate(groups):
+        on = i == 0
+        tabs.append(f'<button class="size-tab{" is-active" if on else ""}" type="button" role="tab" '
+                    f'aria-selected="{str(on).lower()}" data-size="{key}"><b>{label}</b><span>длина {length}</span></button>')
+        cards = []
+        for name, sub, L, W, H, vol, load in site.CONTAINERS:
+            if not name.startswith(key):
+                continue
+            f = lambda v: f"{v:.2f}".replace(".", ",")
+            rows = "".join(f'<div><dt>{t}</dt><dd>{_price(PRICES.get(sub, {}).get(c))}</dd></div>' for c, t in CONDITIONS)
+            cards.append(f"""<div class="cont price-card">
+      <div class="cont__img">{site.container_svg(L, W, H)}</div>
+      <div class="cont__body">
+        <span class="cont__sub">{sub}</span>
+        <h3>{name}</h3>
+        <p class="price-card__dims">{f(L)} × {f(W)} × {f(H)} м · {vol} м³ · {load} т</p>
+        <dl class="cont__specs price-card__list">{rows}</dl>
+        <a class="btn btn--accent" href="tel:{site.PHONE_TEL}">Узнать цену</a>
+      </div>
+    </div>""")
+        panels.append(f'<div class="size-panel" role="tabpanel" data-size="{key}"{"" if on else " hidden"}>'
+                      f'<div class="conts price-grid">{"".join(cards)}</div></div>')
+    return _section(f"""
+  <div class="prose"><p class="lead">Выберите размер контейнера. Цена зависит от состояния и наличия на площадке — актуальную стоимость с доставкой назовём по телефону <a href="tel:{site.PHONE_TEL}">{site.PHONE}</a>.</p></div>
+  <div class="size-tabs" role="tablist">{"".join(tabs)}</div>
+  {"".join(panels)}
+  <p class="note">Доставка рассчитывается отдельно и зависит от расстояния — см. <a href="{site.href(prefix, 'info/regions')}">регионы поставок</a>.</p>""") + _section(site.CTA_HTML, soft=True)
+
+
 def tiles(slug):
     """Страница-раздел: плитки со ссылками на подразделы."""
     def render(prefix, site):
@@ -128,6 +173,7 @@ PAGES = {
     "info/characteristics": characteristics,
     "info/dictionary": dictionary,
     "catalog": catalog,
+    "price": price,
     "services": tiles("services"),
     "info": tiles("info"),
 }
