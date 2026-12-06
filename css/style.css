@@ -392,3 +392,4 @@ p { margin: 0 0 1em; }
 .pay__way b { font-family: var(--font-head); font-size: 19px; font-style: italic; font-weight: 800; color: var(--brand); }
 .pay__icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--brand), var(--accent)); }
 .pay__icon svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.pay__card .cont__sub { font-size: 16px; letter-spacing: .08em; }
