@@ -258,14 +258,13 @@ def container_svg(L, W, H, prefix=""):
         if k % 2:
             out.append(side(L * k / n, L * (k + 1) / n, rail, H - rail * .8, cls="c-cor"))
     out.append(side(0, L, 0, H, fill=f"url(#{uid}g)"))          # объём: светлее сверху, темнее снизу
-    # табличка с логотипом на боку (в плоскости стенки)
-    lw = min(2.3, L * .38)
+    # логотип на боку белой «краской»: белый фон картинки становится прозрачным (фильтр {uid}w)
+    lw = min(3.2, L * .46)
     lh = lw * 470 / 1010
-    pw, ph = lw + .3, lh + .2
-    ex, ey = P((L - pw) / 2, W, (H + ph) / 2)
+    ex, ey = P((L - lw) / 2, W, (H + lh) / 2)
     m = f"matrix({uL[0]:.3f} {uL[1]:.3f} 0 {s:.3f} {ex:.1f} {ey:.1f})"
-    out.append(f'<g transform="{m}"><rect class="c-plate" width="{pw:.2f}" height="{ph:.2f}" rx=".1" vector-effect="non-scaling-stroke"/>'
-               f'<image href="{prefix}img/logo.png" x=".15" y=".1" width="{lw:.2f}" height="{lh:.2f}" preserveAspectRatio="xMidYMid meet"/></g>')
+    out.append(f'<g transform="{m}"><image href="{prefix}img/logo.png" width="{lw:.2f}" height="{lh:.2f}" '
+               f'preserveAspectRatio="xMidYMid meet" filter="url(#{uid}w)" opacity=".95"/></g>')
     # рама: нижняя и верхняя балки, угловые стойки
     out.append(side(0, L, 0, rail, cls="c-frame"))
     out.append(side(0, L, H - rail * .8, H, cls="c-frame c-frame--top"))
@@ -317,6 +316,7 @@ def container_svg(L, W, H, prefix=""):
     defs = (f'<defs><marker id="{uid}a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="c-arrow"/></marker>'
             f'<linearGradient id="{uid}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>'
             f'<linearGradient id="{uid}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>'
+            f'<filter id="{uid}w" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -.5 -.5 -.5 0 1.35"/><feComposite in2="SourceAlpha" operator="in"/></filter>'
             f'<filter id="{uid}b" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs>')
     return f'<svg class="cont__svg" viewBox="0 0 430 250" role="img" aria-label="Габариты {fmt(L)} × {fmt(W)} × {fmt(H)} м">{defs}{"".join(out)}</svg>'
 
