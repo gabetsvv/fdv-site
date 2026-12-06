@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
 """Генератор страниц сайта. Шапка и подвал общие — правятся здесь, затем: python3 build.py"""
+import hashlib
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).parent
+
+
+def _ver(path):
+    """Версия файла по содержимому: после правки меняется ссылка, и браузер не берёт старый файл из кэша."""
+    return hashlib.md5((ROOT / path).read_bytes()).hexdigest()[:8]
+
+
+CSS_V, JS_V = _ver("css/style.css"), _ver("js/main.js")
 
 COMPANY = "FDV"
 TAGLINE = "Продажа контейнеров"
@@ -89,7 +98,7 @@ def footer(prefix):
     <a href="#">Политика конфиденциальности</a>
   </div>
 </div></footer>
-<script src="{prefix}js/main.js"></script>"""
+<script src="{prefix}js/main.js?v={JS_V}"></script>"""
 
 
 def page(prefix, active, title, body):
@@ -101,7 +110,7 @@ def page(prefix, active, title, body):
 <title>{title} — {COMPANY}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{prefix}css/style.css">
+<link rel="stylesheet" href="{prefix}css/style.css?v={CSS_V}">
 </head>
 <body>
 {header(prefix, active)}
