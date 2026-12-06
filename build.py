@@ -27,8 +27,8 @@ MENU = [
         ("services/transportation", "Перевозки контейнеров"), ("services/repair", "Ремонт контейнеров"),
         ("services/storage", "Хранение контейнеров")]),
     ("info", "Информация", [
-        ("info", "Информация"), ("info/payment", "Оплата"), ("info/regions", "Регионы поставок"),
-        ("articles", "Статьи"), ("info/dictionary", "Словарь терминов"),
+        ("info/payment", "Оплата"), ("info/regions", "Регионы поставок"),
+        ("info/dictionary", "Словарь терминов"),
         ("info/characteristics", "Характеристики контейнеров"), ("info/dimensions", "Габариты контейнеров")]),
     ("contacts", "Контакты", []),
 ]
