@@ -209,11 +209,10 @@ def payment(prefix, site):
   <div class="pay">
     <div class="pay__card">
       <span class="cont__sub">Для физических лиц</span>
-      <h3>Наличными или переводом</h3>
-      <ul class="pay__list">
-        <li>Оплата наличными</li>
-        <li>Оплата переводом</li>
-      </ul>
+      <div class="pay__ways">
+        <div class="pay__way"><i class="pay__icon"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="13" width="40" height="24" rx="4"/><circle cx="24" cy="25" r="5.5"/><path d="M10 19v0M38 31v0"/><path d="M8 41h32"/></svg></i><b>Наличными</b></div>
+        <div class="pay__way"><i class="pay__icon"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="4" width="22" height="40" rx="5"/><path d="M21 9h6"/><path d="M18 27h12M26 23l4 4-4 4"/><circle cx="24" cy="39" r=".6"/></svg></i><b>Переводом</b></div>
+      </div>
     </div>
     <div class="pay__card pay__card--dark">
       <span class="cont__sub">Для юридических лиц</span>
