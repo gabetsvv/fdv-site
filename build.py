@@ -18,13 +18,10 @@ OGRNIP = "324508100285690"
 
 # (slug, название, [(slug, название), ...])
 MENU = [
-    ("company", "О компании", [
-        ("company", "О нас"), ("company/reviews", "Отзывы"), ("company/clients", "Наши клиенты"),
-        ("company/docs", "Документы"), ("company/faq", "Вопрос-ответ")]),
-    ("price", "Цены", []),
     ("catalog", "Контейнеры", [
         ("catalog", "Виды и типы контейнеров"), ("modifications", "Модификации контейнеров"),
         ("purposes", "Контейнеры по назначению"), ("price", "Прайс-лист"), ("views", "Просмотр контейнеров")]),
+    ("price", "Цены", []),
     ("services", "Услуги", [
         ("services/delivery", "Доставка контейнеров"), ("services/installation", "Установка контейнеров"),
         ("services/rent", "Аренда контейнеров"), ("services/transportation", "Перевозки контейнеров"),
@@ -77,7 +74,7 @@ def header(prefix, active):
 def footer(prefix):
     cols = []
     for slug, title, subs in MENU:
-        if slug in ("company", "catalog", "info"):
+        if slug in ("catalog", "services", "info"):
             links = subs[:6]
             cols.append(f"<div><h4>{title}</h4><ul>" + "".join(
                 f'<li><a href="{href(prefix, s)}">{t}</a></li>' for s, t in links) + "</ul></div>")
