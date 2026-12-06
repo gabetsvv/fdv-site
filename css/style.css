@@ -371,3 +371,17 @@ p { margin: 0 0 1em; }
 .stock-empty .btn { margin-top: 8px; }
 @media (max-width: 1100px) { .stock { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 600px) { .stock { grid-template-columns: 1fr; } }
+
+/* ---------- Оплата ---------- */
+.pay { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.pay__card { padding: 32px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.pay__card h3 { font-size: 24px; color: var(--brand); margin: 6px 0 18px; font-style: italic; }
+.pay__card--dark { background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%); border-color: transparent; color: #fff; }
+.pay__card--dark h3 { color: #fff; }
+.pay__card--dark .cont__sub { color: var(--sky); }
+.pay__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pay__list li { position: relative; padding-left: 28px; }
+.pay__list li::before { content: ""; position: absolute; left: 0; top: .45em; width: 16px; height: 10px; border-left: 3px solid var(--accent); border-bottom: 3px solid var(--accent); transform: rotate(-45deg); }
+.pay__card--dark .pay__list li::before { border-color: var(--sky); }
+.section--soft .steps { margin-top: 28px; }
+@media (max-width: 760px) { .pay { grid-template-columns: 1fr; } .pay__card { padding: 24px; } }

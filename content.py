@@ -204,6 +204,36 @@ def stock(slug):
     return render
 
 
+def payment(prefix, site):
+    return _section("""
+  <div class="pay">
+    <div class="pay__card">
+      <span class="cont__sub">Для физических лиц</span>
+      <h3>Наличными или переводом</h3>
+      <ul class="pay__list">
+        <li>Оплата наличными</li>
+        <li>Оплата переводом</li>
+      </ul>
+    </div>
+    <div class="pay__card pay__card--dark">
+      <span class="cont__sub">Для юридических лиц</span>
+      <h3>По выставленному счёту</h3>
+      <ul class="pay__list">
+        <li>Предварительно оформляем договор поставки</li>
+        <li>После сделки предоставляем закрывающие документы</li>
+        <li>Документы подписываем через ЭДО</li>
+      </ul>
+    </div>
+  </div>""") + _section("""
+  <h2 class="section__title">Как работаем с юридическими лицами</h2>
+  <div class="steps">
+    <div class="step"><h3>Договор поставки</h3><p>Оформляем договор поставки. Готовый договор у нас есть, но можем работать и по вашему.</p></div>
+    <div class="step"><h3>Счёт</h3><p>Выставляем счёт, оплата производится по нему.</p></div>
+    <div class="step"><h3>Закрывающие документы</h3><p>После проведения сделки предоставляем закрывающие документы.</p></div>
+    <div class="step"><h3>ЭДО</h3><p>Подписание договора и передача документов — через систему электронного документооборота.</p></div>
+  </div>""", soft=True) + _section(site.CTA_HTML)
+
+
 def tiles(slug):
     """Страница-раздел: плитки со ссылками на подразделы."""
     def render(prefix, site):
@@ -222,6 +252,7 @@ PAGES = {
     "info/dictionary": dictionary,
     "catalog": catalog,
     "price": price,
+    "info/payment": payment,
     **{sl: stock(sl) for sl in STOCK},
     "services": tiles("services"),
     "info": tiles("info"),
