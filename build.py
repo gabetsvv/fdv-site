@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Генератор страниц сайта. Шапка и подвал общие — правятся здесь, затем: python3 build.py"""
 import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -187,7 +188,7 @@ CONTAINERS_HTML
   </div>
 </div></section>
 
-<section class="section" style="padding-top:0"><div class="container">
+TERMINALS_HTML<section class="section"><div class="container">
 CTA_HTML</div></section>
 """
 
@@ -352,7 +353,44 @@ def containers_html(prefix=""):
     return '  <div class="conts">\n' + "\n".join(cards) + '\n  </div>'
 
 
-HOME = HOME.replace("CONTAINERS_HTML", containers_html()).replace("CTA_HTML", CTA_HTML)
+# Терминалы: название, адрес, широта, долгота
+TERMINALS = [
+    ("Дмитров, Промпарк «Орудьево»", "г. Дмитров, Промпарк «Орудьево», уч. 818", 56.426531, 37.501526),
+    ("Никольское", "Московская обл., Дмитровский р-н, пос. Никольское, вл. 170", 56.145464, 37.371506),
+    ("Kupavna Depot", "Московская обл., Богородский г. о., Старая Купавна, Дорожная ул., 29", 55.793598, 38.204684),
+]
+
+
+def terminals_html():
+    data = json.dumps([{"n": i, "name": n, "addr": a, "lat": la, "lon": lo}
+                       for i, (n, a, la, lo) in enumerate(TERMINALS, 1)], ensure_ascii=False)
+    items = []
+    for i, (name, addr, lat, lon) in enumerate(TERMINALS, 1):
+        route = f"https://yandex.ru/maps/?rtext=~{lat},{lon}&rtt=auto"
+        items.append(f"""<div class="terminal" data-n="{i}">
+      <i class="terminal__num">{i}</i>
+      <div><b>{name}</b><small>{addr}</small>
+        <div class="terminal__links"><button type="button" class="terminal__show">Показать на карте</button>
+        <a href="{route}" target="_blank" rel="noopener">Маршрут →</a></div></div>
+    </div>""")
+    return f"""  <div class="terminals">
+    <div class="terminals__list">{"".join(items)}
+      <button type="button" class="terminals__all">Показать все терминалы</button>
+    </div>
+    <div class="contacts__map"><div class="terminals__map" data-points='{data}' role="region" aria-label="Карта терминалов {COMPANY}"></div></div>
+  </div>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>"""
+
+
+TERMINALS_SECTION = f"""<section class="section section--soft"><div class="container">
+  <div class="section__head"><h2 class="section__title">Наши терминалы</h2></div>
+{terminals_html()}
+</div></section>
+
+"""
+
+HOME = HOME.replace("CONTAINERS_HTML", containers_html()).replace("CTA_HTML", CTA_HTML).replace("TERMINALS_HTML", TERMINALS_SECTION)
 
 
 import content

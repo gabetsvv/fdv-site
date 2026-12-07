@@ -6,7 +6,7 @@
 <title>Контакты — FDV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=f4bb7a89">
+<link rel="stylesheet" href="../css/style.css?v=24f0ba77">
 </head>
 <body>
 
@@ -32,7 +32,7 @@
   <div class="crumbs"><a href="../index.html">Главная</a></div>
   <h1>Контакты</h1>
 </div></section><section class="section"><div class="container">
-  <div class="contacts">
+  <div class="contacts contacts--solo">
     <div class="contacts__list">
       <div class="contact"><span>Телефон</span><a href="tel:+79262902939">+7 (926) 290-29-39</a></div>
       <div class="contact"><span>Почта</span><a href="mailto:fdvcontainer@yandex.ru">fdvcontainer@yandex.ru</a></div>
@@ -40,10 +40,29 @@
       <div class="contact"><span>Режим работы</span><b>Пн–Вс, 9:00–20:00</b></div>
       <div class="contact contact--org"><span>Реквизиты</span><b>ИП Волков Пётр Андреевич</b><small>ИНН 500724243925 · ОГРНИП 324508100285690</small></div>
     </div>
-    <div class="contacts__map">
-      <iframe src="https://yandex.ru/map-widget/v1/?text=%D0%94%D0%BC%D0%B8%D1%82%D1%80%D0%BE%D0%B2&amp;z=12" loading="lazy" title="Карта: г. Дмитров" allowfullscreen></iframe>
+  </div></div></section><section class="section section--soft"><div class="container"><h2 class="section__title">Наши терминалы</h2>  <div class="terminals">
+    <div class="terminals__list"><div class="terminal" data-n="1">
+      <i class="terminal__num">1</i>
+      <div><b>Дмитров, Промпарк «Орудьево»</b><small>г. Дмитров, Промпарк «Орудьево», уч. 818</small>
+        <div class="terminal__links"><button type="button" class="terminal__show">Показать на карте</button>
+        <a href="https://yandex.ru/maps/?rtext=~56.426531,37.501526&rtt=auto" target="_blank" rel="noopener">Маршрут →</a></div></div>
+    </div><div class="terminal" data-n="2">
+      <i class="terminal__num">2</i>
+      <div><b>Никольское</b><small>Московская обл., Дмитровский р-н, пос. Никольское, вл. 170</small>
+        <div class="terminal__links"><button type="button" class="terminal__show">Показать на карте</button>
+        <a href="https://yandex.ru/maps/?rtext=~56.145464,37.371506&rtt=auto" target="_blank" rel="noopener">Маршрут →</a></div></div>
+    </div><div class="terminal" data-n="3">
+      <i class="terminal__num">3</i>
+      <div><b>Kupavna Depot</b><small>Московская обл., Богородский г. о., Старая Купавна, Дорожная ул., 29</small>
+        <div class="terminal__links"><button type="button" class="terminal__show">Показать на карте</button>
+        <a href="https://yandex.ru/maps/?rtext=~55.793598,38.204684&rtt=auto" target="_blank" rel="noopener">Маршрут →</a></div></div>
     </div>
-  </div></div></section><section class="section section--soft"><div class="container">  <div class="cta">
+      <button type="button" class="terminals__all">Показать все терминалы</button>
+    </div>
+    <div class="contacts__map"><div class="terminals__map" data-points='[{"n": 1, "name": "Дмитров, Промпарк «Орудьево»", "addr": "г. Дмитров, Промпарк «Орудьево», уч. 818", "lat": 56.426531, "lon": 37.501526}, {"n": 2, "name": "Никольское", "addr": "Московская обл., Дмитровский р-н, пос. Никольское, вл. 170", "lat": 56.145464, "lon": 37.371506}, {"n": 3, "name": "Kupavna Depot", "addr": "Московская обл., Богородский г. о., Старая Купавна, Дорожная ул., 29", "lat": 55.793598, "lon": 38.204684}]' role="region" aria-label="Карта терминалов FDV"></div></div>
+  </div>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script></div></section><section class="section"><div class="container">  <div class="cta">
     <div><h2>Нужна консультация?</h2><p>Оставьте телефон — перезвоним, ответим на вопросы и подберём контейнер.</p></div>
     <form class="form" onsubmit="event.preventDefault(); alert('Форма пока не подключена');">
       <input type="text" placeholder="Ваше имя">
@@ -68,6 +87,6 @@
     <a href="#">Политика конфиденциальности</a>
   </div>
 </div></footer>
-<script src="../js/main.js?v=c496cbaa"></script>
+<script src="../js/main.js?v=91ced5b8"></script>
 </body>
 </html>

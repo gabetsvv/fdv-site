@@ -37,7 +37,7 @@ def _section(inner, soft=False):
 
 def contacts(prefix, site):
     return _section(f"""
-  <div class="contacts">
+  <div class="contacts contacts--solo">
     <div class="contacts__list">
       <div class="contact"><span>Телефон</span><a href="tel:{site.PHONE_TEL}">{site.PHONE}</a></div>
       <div class="contact"><span>Почта</span><a href="mailto:{site.EMAIL}">{site.EMAIL}</a></div>
@@ -45,10 +45,7 @@ def contacts(prefix, site):
       <div class="contact"><span>Режим работы</span><b>{site.HOURS}</b></div>
       <div class="contact contact--org"><span>Реквизиты</span><b>{site.ORG}</b><small>ИНН {site.INN} · ОГРНИП {site.OGRNIP}</small></div>
     </div>
-    <div class="contacts__map">
-      <iframe src="https://yandex.ru/map-widget/v1/?text=%D0%94%D0%BC%D0%B8%D1%82%D1%80%D0%BE%D0%B2&amp;z=12" loading="lazy" title="Карта: {site.ADDRESS}" allowfullscreen></iframe>
-    </div>
-  </div>""") + _section(site.CTA_HTML, soft=True)
+  </div>""") + _section(f'<h2 class="section__title">Наши терминалы</h2>{site.terminals_html()}', soft=True) + _section(site.CTA_HTML)
 
 
 def regions(prefix, site):
