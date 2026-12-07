@@ -35,9 +35,25 @@ document.addEventListener('DOMContentLoaded', () => {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
     map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    // Метка: контейнер сбоку с белым логотипом FDV и хвостиком-указателем
+    const logoEl = document.querySelector('.logo img');
+    const logo = logoEl ? logoEl.getAttribute('src') : 'img/logo.png';
+    const pinSvg = n => {
+      const ribs = Array.from({ length: 15 }, (_, i) => `<line x1="${6 + i * 4}" y1="6" x2="${6 + i * 4}" y2="32"/>`).join('');
+      return `<svg viewBox="0 0 68 48" width="68" height="48" aria-hidden="true">
+        <defs><filter id="pinw${n}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -.5 -.5 -.5 0 1.35"/><feComposite in2="SourceAlpha" operator="in"/></filter></defs>
+        <path d="M27 36 L34 47 L41 36 Z" fill="#0f2e5c"/>
+        <rect x="2" y="2" width="64" height="34" rx="3" fill="#1a7fc4" stroke="#fff" stroke-width="2"/>
+        <g stroke="rgba(255,255,255,.22)" stroke-width="1.6">${ribs}</g>
+        <rect x="3" y="3" width="62" height="3.5" fill="#146aa8"/><rect x="3" y="31.5" width="62" height="3.5" fill="#146aa8"/>
+        <rect x="3" y="3" width="4" height="4" fill="#0f2e5c"/><rect x="61" y="3" width="4" height="4" fill="#0f2e5c"/>
+        <rect x="3" y="31" width="4" height="4" fill="#0f2e5c"/><rect x="61" y="31" width="4" height="4" fill="#0f2e5c"/>
+        <image href="${logo}" x="14" y="9.5" width="40" height="18.6" filter="url(#pinw${n})"/>
+      </svg>`;
+    };
     const markers = {};
     pts.forEach(p => {
-      const icon = L.divIcon({ className: 'map-pin', html: '<span><em>' + p.n + '</em></span>', iconSize: [38, 46], iconAnchor: [19, 46], popupAnchor: [0, -42] });
+      const icon = L.divIcon({ className: 'map-pin', html: pinSvg(p.n), iconSize: [68, 48], iconAnchor: [34, 48], popupAnchor: [0, -44] });
       markers[p.n] = L.marker([p.lat, p.lon], { icon }).addTo(map)
         .bindPopup('<b>' + p.n + '. ' + p.name + '</b><br>' + p.addr);
     });
