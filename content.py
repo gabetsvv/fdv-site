@@ -45,7 +45,7 @@ def contacts(prefix, site):
       <div class="contact"><span>Режим работы</span><b>{site.HOURS}</b></div>
       <div class="contact contact--org"><span>Реквизиты</span><b>{site.ORG}</b><small>ИНН {site.INN} · ОГРНИП {site.OGRNIP}</small></div>
     </div>
-  </div>""") + _section(f'<h2 class="section__title">Наши терминалы</h2>{site.terminals_html()}', soft=True) + _section(site.CTA_HTML)
+  </div>""") + _section(f'<h2 class="section__title">Наши терминалы</h2>{site.terminals_html(prefix)}', soft=True) + _section(site.CTA_HTML)
 
 
 def regions(prefix, site):

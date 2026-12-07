@@ -206,12 +206,13 @@ CONTAINERS = [
 _SVG_N = [0]
 
 
-def container_svg(L, W, H, prefix=""):
-    """Контейнер в проекции с размерными линиями. Масштаб общий, чтобы размеры сравнивались честно."""
+def container_svg(L, W, H, prefix="", dims=True, scale=22.0, size=(430, 250), uid=None, cls="cont__svg"):
+    """Контейнер в проекции с размерными линиями. Масштаб общий, чтобы размеры сравнивались честно.
+    dims=False — без размеров (маленькая модель, например метка на карте)."""
     _SVG_N[0] += 1
-    uid = f"c{_SVG_N[0]}"          # уникальные id градиентов: на странице несколько схем, часть в скрытых вкладках
-    s = 22.0
-    VW, VH = 430, 250
+    uid = uid or f"c{_SVG_N[0]}"   # уникальные id градиентов: на странице несколько схем, часть в скрытых вкладках
+    s = scale
+    VW, VH = size
     uL = (math.cos(math.radians(16)) * s, math.sin(math.radians(16)) * s)
     uW = (-math.cos(math.radians(42)) * s * .8, math.sin(math.radians(42)) * s * .8)
 
@@ -220,10 +221,11 @@ def container_svg(L, W, H, prefix=""):
 
     # центрируем рисунок вместе с размерными подписями: слева подпись высоты, справа ширина, снизу длина
     corners = [P0(l, w, h) for l in (0, L) for w in (0, W) for h in (0, H)]
-    x0 = min(x for x, _ in corners) - 52
-    x1 = max(x for x, _ in corners) + 30
-    y0 = min(y for _, y in corners) - 6
-    y1 = max(y for _, y in corners) + 30
+    mx = (52, 30, 6, 30) if dims else (2, 2, 2, 4)
+    x0 = min(x for x, _ in corners) - mx[0]
+    x1 = max(x for x, _ in corners) + mx[1]
+    y0 = min(y for _, y in corners) - mx[2]
+    y1 = max(y for _, y in corners) + mx[3]
     ox, oy = (VW - (x1 - x0)) / 2 - x0, (VH - (y1 - y0)) / 2 - y0
 
     def P(l, w, h):
@@ -318,17 +320,20 @@ def container_svg(L, W, H, prefix=""):
         return (f'<line class="c-dim" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" marker-start="url(#{uid}a)" marker-end="url(#{uid}a)"/>'
                 f'<text class="c-lbl" x="{mx:.1f}" y="{my:.1f}" text-anchor="{anchor}" transform="rotate({ang:.1f} {mx:.1f} {my:.1f}) translate(0 {14 if off[1] > 0 else -6})">{label}</text>')
 
-    out.append(dim(P(0, W, 0), P(L, W, 0), (0, 14), f"{fmt(L)} м"))
-    out.append(dim(P(L, W, 0), P(L, 0, 0), (11, 9), f"{fmt(W)} м"))
-    a, c = P(0, W, 0), P(0, W, H)
-    out.append(f'<line class="c-dim" x1="{a[0]-12:.1f}" y1="{a[1]:.1f}" x2="{c[0]-12:.1f}" y2="{c[1]:.1f}" marker-start="url(#{uid}a)" marker-end="url(#{uid}a)"/>'
+    if dims:
+      out.append(dim(P(0, W, 0), P(L, W, 0), (0, 14), f"{fmt(L)} м"))
+      out.append(dim(P(L, W, 0), P(L, 0, 0), (11, 9), f"{fmt(W)} м"))
+      a, c = P(0, W, 0), P(0, W, H)
+      out.append(f'<line class="c-dim" x1="{a[0]-12:.1f}" y1="{a[1]:.1f}" x2="{c[0]-12:.1f}" y2="{c[1]:.1f}" marker-start="url(#{uid}a)" marker-end="url(#{uid}a)"/>'
                f'<text class="c-lbl" x="{a[0]-18:.1f}" y="{(a[1]+c[1])/2+4:.1f}" text-anchor="end">{fmt(H)} м</text>')
     defs = (f'<defs><marker id="{uid}a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="c-arrow"/></marker>'
             f'<linearGradient id="{uid}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>'
             f'<linearGradient id="{uid}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>'
             f'<filter id="{uid}w" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -.5 -.5 -.5 0 1.35"/><feComposite in2="SourceAlpha" operator="in"/></filter>'
-            f'<filter id="{uid}b" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs>')
-    return f'<svg class="cont__svg" viewBox="0 0 430 250" role="img" aria-label="Габариты {fmt(L)} × {fmt(W)} × {fmt(H)} м">{defs}{"".join(out)}</svg>'
+            f'<filter id="{uid}b" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="{4 * s / 22:.2f}"/></filter></defs>')
+    ax, ay = P(L / 2, W / 2, 0)    # точка на земле под центром контейнера — якорь метки на карте
+    return (f'<svg class="{cls}" viewBox="0 0 {VW} {VH}" width="{VW}" height="{VH}" data-anchor="{ax:.0f},{ay:.0f}" '
+            f'role="img" aria-label="Габариты {fmt(L)} × {fmt(W)} × {fmt(H)} м">{defs}{"".join(out)}</svg>')
 
 
 def containers_html(prefix=""):
@@ -361,7 +366,7 @@ TERMINALS = [
 ]
 
 
-def terminals_html():
+def terminals_html(prefix=""):
     data = json.dumps([{"n": i, "name": n, "addr": a, "lat": la, "lon": lo}
                        for i, (n, a, la, lo) in enumerate(TERMINALS, 1)], ensure_ascii=False)
     items = []
@@ -378,6 +383,7 @@ def terminals_html():
       <button type="button" class="terminals__all">Показать все терминалы</button>
     </div>
     <div class="contacts__map"><div class="terminals__map" data-points='{data}' role="region" aria-label="Карта терминалов {COMPANY}"></div></div>
+    <template class="terminals__pin">{container_svg(6.06, 2.44, 2.59, prefix, dims=False, scale=8.5, size=(66, 46), uid="PINID", cls="pin-svg")}</template>
   </div>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>"""

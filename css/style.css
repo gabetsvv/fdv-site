@@ -410,7 +410,7 @@ p { margin: 0 0 1em; }
 .terminals__map { position: absolute; inset: 0; z-index: 0; }
 @media (max-width: 960px) { .terminals { grid-template-columns: 1fr; } .terminals .contacts__map { min-height: 360px; } }
 .map-pin { background: none; border: 0; }
-.map-pin svg { display: block; overflow: visible; filter: drop-shadow(0 4px 6px rgba(15,46,92,.4)); transition: transform .2s; transform-origin: 50% 100%; }
+.map-pin svg { display: block; overflow: visible; transition: transform .2s; transform-origin: 50% 85%; }
 .map-pin:hover svg { transform: scale(1.12); }
 .leaflet-popup-content { font: 14px/1.45 var(--font); color: var(--ink); }
 .leaflet-popup-content b { color: var(--brand); }
