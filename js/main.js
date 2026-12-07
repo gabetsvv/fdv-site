@@ -42,10 +42,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const svg0 = tmp.querySelector('svg');
     const pw = +svg0.getAttribute('width'), ph = +svg0.getAttribute('height');
     const [ax, ay] = svg0.dataset.anchor.split(',').map(Number);
-    const pinSvg = n => pinHtml.replace(/PINID/g, 'pin' + n);
+    const TIP = ph - ay + 16;                         // указатель: начинается под днищем (за контейнером) и выходит вниз за рисунок
+    const pinSvg = n => pinHtml.replace(/PINID/g, 'pin' + n) +
+      `<svg class="pin-tip" viewBox="0 0 16 ${TIP}" width="16" height="${TIP}" style="left:${ax - 8}px;top:${ay}px" aria-hidden="true">` +
+      `<path d="M1 0 L8 ${TIP - 1} L15 0 Z" fill="#0f2e5c" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
     const markers = {};
     pts.forEach(p => {
-      const icon = L.divIcon({ className: 'map-pin', html: pinSvg(p.n), iconSize: [pw, ph], iconAnchor: [ax, ay], popupAnchor: [0, -ay + 4] });
+      const icon = L.divIcon({ className: 'map-pin', html: pinSvg(p.n), iconSize: [pw, ay + TIP], iconAnchor: [ax, ay + TIP - 1], popupAnchor: [0, -(ay + TIP - 4)] });
       markers[p.n] = L.marker([p.lat, p.lon], { icon }).addTo(map)
         .bindPopup('<b>' + p.n + '. ' + p.name + '</b><br>' + p.addr);
     });
