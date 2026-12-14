@@ -188,8 +188,9 @@ p { margin: 0 0 1em; }
 .cta h2 { font-size: clamp(26px, 3vw, 36px); }
 .cta p { color: rgba(255,255,255,.8); margin: 0; }
 .form { display: grid; gap: 12px; }
-.form input { width: 100%; padding: 14px 16px; border-radius: var(--radius); border: 0; font: inherit; }
-.form small { color: rgba(255,255,255,.6); font-size: 12px; }
+.form > input { width: 100%; padding: 14px 16px; border-radius: var(--radius); border: 0; font: inherit; }
+.form__consent { display: flex; align-items: flex-start; gap: 10px; color: #fff; font-size: 14px; line-height: 1.5; cursor: pointer; }
+.form__consent input { flex: none; width: 19px; height: 19px; margin: 1px 0 0; cursor: pointer; accent-color: var(--accent); }
 
 /* Заглушка внутренних страниц */
 .page-head { background: radial-gradient(120% 160% at 90% 0%, #17457f 0%, var(--brand) 50%, var(--brand-dark) 100%); color: #fff; padding: 56px 0 50px; position: relative; overflow: hidden; }

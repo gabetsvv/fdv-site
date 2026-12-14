@@ -128,8 +128,11 @@ CTA_HTML = """  <div class="cta">
     <form class="form" onsubmit="event.preventDefault(); alert('Форма пока не подключена');">
       <input type="text" placeholder="Ваше имя">
       <input type="tel" placeholder="Телефон" required>
+      <label class="form__consent">
+        <input type="checkbox" name="personal_data_consent" required>
+        <span>Соглашаюсь на обработку персональных данных</span>
+      </label>
       <button class="btn btn--accent" type="submit">Перезвоните мне</button>
-      <small>Нажимая кнопку, вы соглашаетесь с политикой обработки персональных данных</small>
     </form>
   </div>
 """
