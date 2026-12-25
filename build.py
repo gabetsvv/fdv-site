@@ -125,14 +125,16 @@ def page(prefix, active, title, body):
 
 CTA_HTML = """  <div class="cta">
     <div><h2>Нужна консультация?</h2><p>Оставьте телефон — перезвоним, ответим на вопросы и подберём контейнер.</p></div>
-    <form class="form" onsubmit="event.preventDefault(); alert('Форма пока не подключена');">
-      <input type="text" placeholder="Ваше имя">
-      <input type="tel" placeholder="Телефон" required>
+    <form class="form" method="post" action="https://fdvcontainer.ru/callback.php">
+      <input type="hidden" name="website" value="">
+      <input type="text" name="name" autocomplete="name" placeholder="Ваше имя" maxlength="60" required>
+      <input type="tel" name="phone" autocomplete="tel" maxlength="25" placeholder="Телефон" required>
       <label class="form__consent">
         <input type="checkbox" name="personal_data_consent" required>
         <span>Соглашаюсь на обработку персональных данных</span>
       </label>
       <button class="btn btn--accent" type="submit">Перезвоните мне</button>
+      <div role="status" hidden></div>
     </form>
   </div>
 """

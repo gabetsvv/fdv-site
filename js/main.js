@@ -1,5 +1,41 @@
 // Мобильное меню
 document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('form.form').forEach(form => {
+    const status = form.querySelector('[role=status]');
+    const button = form.querySelector('button[type=submit]');
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (button.disabled) return;
+      const data = new FormData(form);
+      const phone = data.get('phone').trim();
+      status.hidden = false;
+      if (!/^[\p{L}][\p{L}\p{M} .’'-]{0,59}$/u.test(data.get('name').trim())) {
+        status.textContent = 'Проверьте имя. Укажите его буквами.';
+        return;
+      }
+      if (!/^\+?[0-9 ()-]+$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g,''))) {
+        status.textContent = 'Проверьте номер телефона.';
+        return;
+      }
+      button.disabled = true;
+      status.textContent = 'Отправляем заявку…';
+      try {
+        const response = await fetch('/callback.php', {method:'POST', body:data, signal:AbortSignal.timeout(20000)});
+        if (response.status === 429) {
+          status.textContent = 'Подождите 30 секунд перед повторной отправкой.';
+          return;
+        }
+        if (!response.ok || !(await response.json()).ok) throw new Error();
+        form.reset();
+        status.textContent = 'Заявка отправлена! Мы вам перезвоним.';
+      } catch {
+        status.textContent = 'Не удалось подтвердить отправку. Позвоните нам по номеру +7 (926) 290-29-39.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+
   const burger = document.querySelector('.burger');
   const nav = document.querySelector('.nav');
   if (burger && nav) {
