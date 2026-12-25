@@ -13,7 +13,7 @@ files = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
 assets = [f for f in files if f.startswith(("css/", "js/", "img/", "video/"))
           and Path(f).suffix.lower() in {".css", ".js", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".mp4", ".avif", ".woff2"}]
 pages = [f for f in files if f.endswith("/index.html")]
-paths = ["google702c5053c84d0005.html", "callback.php"] + assets + pages + ["index.html", "sitemap.xml", "robots.txt"]
+paths = ["yandex_cb538c9c760125d9.html", "google702c5053c84d0005.html", "callback.php"] + assets + pages + ["index.html", "sitemap.xml", "robots.txt"]
 for name in paths:
     if Path(name).is_symlink() or not Path(name).stat().st_size or not all(
             c.isalnum() or c in "/._-" for c in name):
