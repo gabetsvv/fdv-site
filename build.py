@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Генератор страниц сайта. Шапка и подвал общие — правятся здесь, затем: python3 build.py"""
+import seo
 import hashlib
 import json
 import sys
@@ -45,7 +46,7 @@ MENU = [
 
 
 def href(prefix, slug):
-    return f"{prefix}{slug}/index.html" if slug else f"{prefix}index.html"
+    return f"{prefix}{slug}/" if slug else (prefix or "./")
 
 
 def header(prefix, active):
@@ -101,13 +102,19 @@ def footer(prefix):
 <script src="{prefix}js/main.js?v={JS_V}"></script>"""
 
 
-def page(prefix, active, title, body):
+def indexable(slug):
+    if slug in content.STOCK:
+        return bool(content.STOCK[slug])
+    return not slug or slug in content.PAGES
+
+
+def page(prefix, active, title, body, slug=""):
     return f"""<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} — {COMPANY}</title>
+{seo.head(slug, title, indexable(slug), sys.modules[__name__])}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{prefix}css/style.css?v={CSS_V}">
@@ -143,16 +150,15 @@ CTA_HTML = """  <div class="cta">
 HOME = """
 <section class="hero">
   <video class="hero__video" autoplay muted loop playsinline preload="auto" poster="video/hero-poster.jpg" aria-hidden="true">
-    <source src="/_blob/46758f094bf4abab2c52dca71b29f148" type="video/mp4">
     <source src="video/hero.mp4" type="video/mp4">
   </video>
   <div class="container">
   <div class="hero__kicker">Контейнерная площадка FDV</div>
   <h1>Морские <span>контейнеры</span> с доставкой во все регионы ЦФО</h1>
-  <p>Продажа, доставка, аренда и хранение морских контейнеров</p>
+  <p>Новые и б/у контейнеры 20 и 40 футов в Дмитрове и Московской области</p>
   <div class="hero__actions">
-    <a class="btn btn--accent" href="catalog/index.html">Выбрать контейнер</a>
-    <a class="btn btn--ghost" href="contacts/index.html">Оставить заявку</a>
+    <a class="btn btn--accent" href="catalog/">Выбрать контейнер</a>
+    <a class="btn btn--ghost" href="contacts/">Оставить заявку</a>
   </div>
 </div>
   <div class="hero__facts"><div class="container">
@@ -178,7 +184,7 @@ HOME = """
 <section class="section section--soft"><div class="container">
   <div class="section__head">
     <h2 class="section__title">Морские контейнеры</h2>
-    <a class="btn btn--outline btn--sm" href="catalog/index.html">Весь каталог</a>
+    <a class="btn btn--outline btn--sm" href="catalog/">Весь каталог</a>
   </div>
 CONTAINERS_HTML
 </div></section>
@@ -341,11 +347,12 @@ def container_svg(L, W, H, prefix="", dims=True, scale=22.0, size=(430, 250), ui
             f'role="img" aria-label="Габариты {fmt(L)} × {fmt(W)} × {fmt(H)} м">{defs}{"".join(out)}</svg>')
 
 
-def containers_html(prefix=""):
+def containers_html(prefix="", target="catalog"):
     cards = []
     for name, sub, L, W, H, vol, load in CONTAINERS:
         f = lambda v: f"{v:.2f}".replace(".", ",")
-        cards.append(f"""    <a class="cont" href="{href(prefix, 'catalog')}">
+        dest = href(prefix, target) + ("#" + name[:2] if target == "price" else "")
+        cards.append(f"""    <a class="cont" href="{dest}">
       <div class="cont__img">{container_svg(L, W, H, prefix)}</div>
       <div class="cont__body">
         <span class="cont__sub">{sub}</span>
@@ -357,7 +364,7 @@ def containers_html(prefix=""):
           <div><dt>Объём</dt><dd>{vol} м³</dd></div>
           <div><dt>Грузоподъёмность</dt><dd>{load} т</dd></div>
         </dl>
-        <span class="card__link">Подробнее →</span>
+        <span class="card__link">{"Перейти к ценам" if target == "price" else "Подробнее"} →</span>
       </div>
     </a>""")
     return '  <div class="conts">\n' + "\n".join(cards) + '\n  </div>'
@@ -450,13 +457,14 @@ def main():
             prefix = "../" * (s.count("/") + 1)
             is_top = s == slug
             parent = None if is_top else (slug, title)
-            write(s, page(prefix, slug, t, stub(prefix, t, parent, subs if is_top else [], s)))
+            write(s, page(prefix, slug, t, stub(prefix, t, parent, subs if is_top else [], s), s))
     # Страницы-витрины по типам контейнеров (не в меню, открываются из прайса)
     for c in content.PRICE_CARDS:
         s, name = c["slug"], c["name"]
         prefix = "../" * (s.count("/") + 1)
-        write(s, page(prefix, "catalog", f"{name} — в наличии", stub(prefix, f"{name} — в наличии", ("price", "Прайс-лист"), [], s)))
+        write(s, page(prefix, "catalog", f"{name} — в наличии", stub(prefix, f"{name} — в наличии", ("price", "Прайс-лист"), [], s), s))
         done.add(s)
+    seo.write_files(ROOT, {s for s in done if indexable(s)} | {""})
     print(f"Готово: {len(done) + 1} страниц")
 
 

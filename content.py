@@ -100,8 +100,9 @@ def dictionary(prefix, site):
 def catalog(prefix, site):
     return _section(f"""
   <div class="prose"><p class="lead">Продаём морские контейнеры 20 и 40 футов — стандартные и повышенной высоты (High Cube), новые и б/у. Поможем выбрать под вашу задачу и привезём в любой регион ЦФО.</p></div>
-  {site.containers_html(prefix)}
+  {site.containers_html(prefix, target="price")}
   <div class="sublinks" style="justify-content:flex-start;margin-top:32px">
+    <a href="{site.href(prefix, 'price')}">Цены и наличие</a>
     <a href="{site.href(prefix, 'info/dimensions')}">Габариты контейнеров</a>
     <a href="{site.href(prefix, 'info/characteristics')}">Характеристики</a>
     <a href="{site.href(prefix, 'info/dictionary')}">Словарь терминов</a>
@@ -227,9 +228,24 @@ def tiles(slug):
     """Страница-раздел: плитки со ссылками на подразделы."""
     def render(prefix, site):
         subs = next(s for sl, t, s in site.MENU if sl == slug)
+        intro = ""
+        if slug == "services":
+            intro = _section(f"""
+  <div class="prose">
+    <p class="lead">Для расчёта стоимости услуги позвоните в FDV по номеру <a href="tel:{site.PHONE_TEL}">{site.PHONE}</a>. Уточните размер контейнера и где он находится.</p>
+    <h3>Доставка и перевозка</h3>
+    <p>Для доставки с терминала сообщите адрес разгрузки и желаемую дату. Для перевозки своего контейнера укажите также адрес погрузки, вес груза и условия подъезда к обеим площадкам.</p>
+    <h3>Аренда и хранение</h3>
+    <p>Уточните срок и удобный терминал. Если выбираете контейнер под склад, сравните внутренние размеры и дверные проёмы с габаритами груза.</p>
+    <h3>Ремонт</h3>
+    <p>Расскажите, что нужно восстановить — двери, пол, крышу или стенки. Подготовьте общий снимок контейнера и крупные фотографии повреждений.</p>
+  </div>
+  <div class="sublinks"><a href="{site.href(prefix,'info/regions')}">Регионы доставки</a>
+  <a href="{site.href(prefix,'info/dimensions')}">Размеры контейнеров</a>
+  <a href="{site.href(prefix,'contacts')}">Карта терминалов</a></div>""")
         items = "".join(f'<a class="tile" href="{site.href(prefix, s)}"><span>{t}</span><i>→</i></a>'
                         for s, t in subs if s != slug)
-        return _section(f'<div class="tiles">{items}</div>')
+        return intro + _section(f'<div class="tiles">{items}</div>')
     return render
 
 
