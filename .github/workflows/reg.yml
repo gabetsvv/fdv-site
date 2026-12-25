@@ -1,0 +1,27 @@
+name: Publish FDV to REG.RU
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reg-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 build.py
+      - name: Publish via FTPS and verify HTTPS
+        env:
+          REG_FTPS_PASSWORD: ${{ secrets.REG_FTPS_PASSWORD }}
+        run: python3 .github/publish.py
