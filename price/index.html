@@ -26,7 +26,7 @@
 <meta name="description" content="Выберите размер и состояние контейнера. Актуальные цены на новые и б/у контейнеры FDV — по запросу. Доставка рассчитывается отдельно.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=9483a803">
+<link rel="stylesheet" href="../css/style.css?v=46011ce4">
 </head>
 <body>
 
@@ -36,7 +36,16 @@
 </div></div>
 <header class="header"><div class="container header__row">
   <a class="logo" href="../">
-    <img src="../img/logo.png" alt="FDV" onerror="this.remove()">
+    <svg class="header__logo" viewBox="0 0 1010 470" role="img" aria-label="FDV">
+      <defs>
+        <filter id="logo-clear" color-interpolation-filters="sRGB">
+          <!-- Fade only near-white pixels. Preserve the original RGB of the artwork. -->
+          <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -5 -5 -5 0 14.5"/>
+          <feComposite in2="SourceAlpha" operator="in"/>
+        </filter>
+      </defs>
+      <image href="../img/logo.png" width="1010" height="470" filter="url(#logo-clear)"/>
+    </svg>
     <span class="logo__text">FDV<small>Продажа контейнеров</small></span>
   </a>
   <nav class="nav"><ul class="nav__list"><li class="nav__item has-drop is-active"><a class="nav__link" href="../catalog/">Контейнеры<i class="nav__caret"></i></a><ul class="nav__drop"><li><a href="../price/">Прайс-лист</a></li><li><a href="../catalog/">Виды и типы контейнеров</a></li><li><a href="../views/">Просмотр контейнеров</a></li></ul></li><li class="nav__item"><a class="nav__link" href="../price/">Цены</a></li><li class="nav__item has-drop"><a class="nav__link" href="../services/">Услуги<i class="nav__caret"></i></a><ul class="nav__drop"><li><a href="../services/delivery/">Доставка контейнеров</a></li><li><a href="../services/rent/">Аренда контейнеров</a></li><li><a href="../services/transportation/">Перевозки контейнеров</a></li><li><a href="../services/repair/">Ремонт контейнеров</a></li><li><a href="../services/storage/">Хранение контейнеров</a></li></ul></li><li class="nav__item has-drop"><a class="nav__link" href="../info/">Информация<i class="nav__caret"></i></a><ul class="nav__drop"><li><a href="../info/payment/">Оплата</a></li><li><a href="../info/regions/">Регионы поставок</a></li><li><a href="../info/dictionary/">Словарь терминов</a></li><li><a href="../info/characteristics/">Характеристики контейнеров</a></li><li><a href="../info/dimensions/">Габариты контейнеров</a></li></ul></li><li class="nav__item"><a class="nav__link" href="../contacts/">Контакты</a></li></ul></nav>

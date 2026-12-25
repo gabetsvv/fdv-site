@@ -66,7 +66,16 @@ def header(prefix, active):
 </div></div>
 <header class="header"><div class="container header__row">
   <a class="logo" href="{href(prefix, '')}">
-    <img src="{prefix}img/logo.png" alt="{COMPANY}" onerror="this.remove()">
+    <svg class="header__logo" viewBox="0 0 1010 470" role="img" aria-label="{COMPANY}">
+      <defs>
+        <filter id="logo-clear" color-interpolation-filters="sRGB">
+          <!-- Fade only near-white pixels. Preserve the original RGB of the artwork. -->
+          <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -5 -5 -5 0 14.5"/>
+          <feComposite in2="SourceAlpha" operator="in"/>
+        </filter>
+      </defs>
+      <image href="{prefix}img/logo.png" width="1010" height="470" filter="url(#logo-clear)"/>
+    </svg>
     <span class="logo__text">{COMPANY}<small>{TAGLINE}</small></span>
   </a>
   <nav class="nav"><ul class="nav__list">{''.join(items)}</ul></nav>

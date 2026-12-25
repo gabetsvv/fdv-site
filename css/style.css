@@ -63,8 +63,8 @@ p { margin: 0 0 1em; }
 .header { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid var(--line); }
 .header__row { display: flex; align-items: center; gap: 28px; height: 78px; }
 .logo { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-.logo img { height: 54px; width: auto; mix-blend-mode: multiply; filter: brightness(1.05) contrast(1.1); }
-.footer .logo img { mix-blend-mode: normal; background: #fff; padding: 8px 12px; border-radius: 10px; height: 64px; }
+.header__logo { height: 54px; width: 116px; display: block; }
+.footer .logo img { filter: brightness(1.05) contrast(1.1); background: #fff; padding: 8px 12px; border-radius: 10px; height: 64px; }
 .logo__text { font-family: var(--font-head); font-weight: 800; font-style: italic; font-size: 20px; color: var(--brand); line-height: 1; }
 .header .logo__text { font-size: 0; padding-left: 12px; border-left: 1px solid var(--line); }
 .header .logo__text small { margin: 0; }
