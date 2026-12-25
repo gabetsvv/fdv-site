@@ -1,5 +1,8 @@
 // Мобильное меню
 document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('click', event => {
+    if (event.target.closest('a[href^="tel:"]')) window.fdvGoal?.('phone_click');
+  });
   document.querySelectorAll('form.form').forEach(form => {
     const status = form.querySelector('[role=status]');
     const button = form.querySelector('button[type=submit]');
@@ -27,6 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (!response.ok || !(await response.json()).ok) throw new Error();
         form.reset();
+        window.fdvGoal?.('callback_success');
         status.textContent = 'Заявка отправлена! Мы вам перезвоним.';
       } catch {
         status.textContent = 'Не удалось подтвердить отправку. Позвоните нам по номеру +7 (926) 290-29-39.';

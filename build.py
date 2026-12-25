@@ -108,11 +108,32 @@ def indexable(slug):
     return not slug or slug in content.PAGES
 
 
+METRIKA = """<!-- Yandex.Metrika counter -->
+<script>
+(function(w, d) {
+  if (!['fdvcontainer.ru', 'www.fdvcontainer.ru'].includes(location.hostname)) return;
+  const id = 115758033;
+  const ym = w.ym = w.ym || function() { (ym.a = ym.a || []).push(arguments); };
+  ym.l = Date.now();
+  const tag = d.createElement('script');
+  tag.async = true;
+  tag.src = 'https://mc.yandex.ru/metrika/tag.js?id=' + id;
+  d.head.appendChild(tag);
+  ym(id, 'init', {clickmap:true, trackLinks:true, accurateTrackBounce:true, webvisor:false});
+  w.fdvGoal = function(goal) {
+    try { w.ym(id, 'reachGoal', goal); } catch (e) { /* Analytics is optional. */ }
+  };
+})(window, document);
+</script>
+<!-- /Yandex.Metrika counter -->"""
+
+
 def page(prefix, active, title, body, slug=""):
     return f"""<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+{METRIKA}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {seo.head(slug, title, indexable(slug), sys.modules[__name__])}
 <link rel="preconnect" href="https://fonts.googleapis.com">
