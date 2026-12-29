@@ -142,6 +142,10 @@ def page(prefix, active, title, body, slug=""):
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="{prefix}favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="{prefix}img/icons/fdv-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="{prefix}img/icons/fdv-180.png">
+<link rel="manifest" href="{prefix}site.webmanifest">
 {METRIKA}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {seo.head(slug, title, indexable(slug), sys.modules[__name__])}
